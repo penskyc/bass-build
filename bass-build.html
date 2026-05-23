@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom J+MM Bass Build</title>
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #222;
+      --border: #2e2e2e;
+      --accent: #c9a84c;
+      --accent2: #e8c96a;
+      --text: #f0f0f0;
+      --muted: #888;
+      --green: #4caf50;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(160deg, #1c1608 0%, #0f0f0f 60%);
+      border-bottom: 2px solid var(--accent);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { color: var(--muted); margin-top: 0.5rem; font-size: 0.95rem; letter-spacing: 1px; }
+
+    /* ── Tab Nav ── */
+    .tab-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .tab-nav-inner {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-nav-inner::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 1rem 1.4rem;
+      background: none; border: none;
+      color: var(--muted);
+      font-size: 0.82rem; font-weight: 700;
+      letter-spacing: 1px; cursor: pointer;
+      text-transform: uppercase; white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Mobile nav ── */
+    .mobile-nav { display: none; }
+    .mob-nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1rem;
+      height: 52px;
+    }
+    .mob-nav-label {
+      color: var(--accent); font-size: 0.82rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .mob-hamburger {
+      background: none; border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.4rem 0.6rem;
+      cursor: pointer; display: flex; flex-direction: column;
+      gap: 4px; align-items: center; justify-content: center;
+    }
+    .mob-hamburger span {
+      display: block; width: 20px; height: 2px;
+      background: var(--accent); border-radius: 2px;
+      transition: all 0.25s;
+    }
+    .mob-hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .mob-hamburger.open span:nth-child(2) { opacity: 0; }
+    .mob-hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    .mob-dropdown {
+      display: none;
+      background: var(--surface2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .mob-dropdown.open { display: block; }
+    .mob-tab-btn {
+      display: block; width: 100%;
+      padding: 0.9rem 1.25rem;
+      background: none; border: none;
+      color: var(--muted);
+      font-size: 0.88rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px;
+      text-align: left; cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .mob-tab-btn + .mob-tab-btn { border-top: 1px solid var(--border); }
+    .mob-tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .mob-tab-btn.active { color: var(--accent); border-left-color: var(--accent); background: rgba(201,168,76,0.05); }
+
+    @media (max-width: 620px) {
+      .tab-nav-inner { display: none; }
+      .mobile-nav { display: block; }
+    }
+
+    /* ── Layout ── */
+    .tab-content { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;
+    }
+    .card-title {
+      color: var(--accent); font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 1.25rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Part Grid ── */
+    .part-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.25rem; }
+    .part-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .part-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .part-img {
+      width: 100%; height: 190px;
+      object-fit: contain; background: #111; padding: 1rem;
+    }
+    .part-img-placeholder {
+      width: 100%; height: 190px; background: #111;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; color: #333;
+    }
+    .part-body { padding: 1rem 1.1rem 1.25rem; flex: 1; display: flex; flex-direction: column; }
+    .part-body h4 { color: var(--text); font-size: 0.95rem; margin: 0.4rem 0 0.5rem; line-height: 1.3; }
+    .part-body p { color: var(--muted); font-size: 0.82rem; line-height: 1.5; flex: 1; }
+    .part-price { margin-top: 0.9rem; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+    .part-price small { font-size: 0.75rem; color: var(--green); font-weight: 400; }
+
+    /* ── Vendor Tags ── */
+    .tag {
+      display: inline-block; padding: 0.18rem 0.55rem;
+      border-radius: 4px; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.5px; margin-bottom: 0.1rem;
+    }
+    .tag-warmoth { background: rgba(201,168,76,0.12); color: var(--accent); border: 1px solid rgba(201,168,76,0.25); }
+    .tag-fbt { background: rgba(220,90,40,0.12); color: #e07850; border: 1px solid rgba(220,90,40,0.25); }
+    .tag-included { background: rgba(76,175,80,0.12); color: var(--green); border: 1px solid rgba(76,175,80,0.25); }
+
+    /* ── Spec Table ── */
+    .spec-table { width: 100%; border-collapse: collapse; }
+    .spec-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+    .spec-table td { padding: 0.55rem 0.75rem; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+    .spec-table td:first-child { color: var(--muted); width: 42%; font-weight: 500; }
+    .spec-table td:last-child { color: var(--text); }
+
+    /* ── Overview ── */
+    .overview-hero {
+      background: linear-gradient(135deg, #181408, #111);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 2rem; margin-bottom: 1.5rem;
+      display: flex; gap: 2.5rem; align-items: center; flex-wrap: wrap;
+    }
+    .hero-imgs { display: flex; gap: 1rem; align-items: center; flex-shrink: 0; }
+    .hero-imgs img { max-height: 280px; max-width: 220px; object-fit: contain; border-radius: 6px; }
+    .hero-info h2 { font-size: 1.7rem; font-weight: 700; color: var(--accent); margin-bottom: 0.6rem; }
+    .hero-info p { color: var(--muted); line-height: 1.7; font-size: 0.95rem; max-width: 520px; }
+    .stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .stat {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.7rem 1.1rem; text-align: center; min-width: 80px;
+    }
+    .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Control Layout ── */
+    .knob-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .knob-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.25rem; text-align: center;
+    }
+    .knob {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #585858, #1e1e1e);
+      border: 3px solid #3a3a3a; margin: 0 auto 0.85rem;
+      position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .knob::after {
+      content: ''; position: absolute; top: 7px; left: 50%;
+      transform: translateX(-50%);
+      width: 3px; height: 13px; background: var(--accent); border-radius: 2px;
+    }
+    .knob-name { color: var(--accent); font-weight: 700; font-size: 0.82rem; margin-bottom: 0.35rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .knob-fn { color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+
+    /* ── Note List ── */
+    .note-list { list-style: none; }
+    .note-list li {
+      padding: 0.6rem 0; border-bottom: 1px solid var(--border);
+      font-size: 0.88rem; color: var(--muted);
+      display: flex; gap: 0.6rem; align-items: baseline;
+    }
+    .note-list li:last-child { border-bottom: none; }
+    .note-list li::before { content: '✓'; color: var(--green); flex-shrink: 0; font-weight: 700; }
+
+    /* ── Two-pane spec layout ── */
+    .spec-pane { display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap; }
+    .spec-pane img { max-width: 260px; max-height: 340px; object-fit: contain; border-radius: 8px; background: #111; padding: 1.25rem; flex-shrink: 0; }
+    .spec-pane > div { flex: 1; min-width: 260px; }
+    .spec-pane h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem; }
+    .spec-pane .price-tag { font-size: 1.4rem; font-weight: 800; color: var(--accent); margin: 0.75rem 0; }
+
+    /* ── Pricing ── */
+    .vendor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .vendor-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .vendor-head {
+      padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .vendor-head img { height: 30px; object-fit: contain; }
+    .vendor-head-w { background: rgba(201,168,76,0.04); }
+    .vendor-head-f { background: rgba(220,90,40,0.04); }
+    .price-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.7rem 1.4rem; border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.87rem;
+    }
+    .price-row:last-child { border-bottom: none; }
+    .price-row .pn { color: var(--muted); }
+    .price-row .pp { color: var(--text); font-weight: 600; }
+    .price-row.disc .pp { color: var(--green); }
+    .price-row.tot { background: rgba(201,168,76,0.06); border-top: 1px solid rgba(201,168,76,0.3); }
+    .price-row.tot .pn { color: var(--accent); font-weight: 700; font-size: 0.92rem; }
+    .price-row.tot .pp { color: var(--accent); font-weight: 800; font-size: 1.05rem; }
+
+    .grand {
+      background: linear-gradient(135deg, #1c1608, #121212);
+      border: 2px solid var(--accent); border-radius: 12px;
+      padding: 2.5rem; text-align: center;
+    }
+    .grand .g-lbl { color: var(--muted); text-transform: uppercase; letter-spacing: 3px; font-size: 0.8rem; }
+    .grand .g-amt { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; color: var(--accent); margin: 0.4rem 0; }
+    .grand .g-sub { color: var(--muted); font-size: 0.88rem; }
+
+    /* ── Responsive ── */
+
+    /* Tablet */
+    @media (max-width: 900px) {
+      .overview-hero { flex-direction: column; align-items: flex-start; }
+      .hero-imgs { justify-content: center; width: 100%; }
+      .hero-imgs img { max-height: 220px; }
+      .spec-pane { flex-direction: column; }
+      .spec-pane img { max-width: 100%; width: 100%; }
+      .knob-grid { grid-template-columns: repeat(2, 1fr); }
+      .vendor-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Phone */
+    @media (max-width: 560px) {
+      header { padding: 1.5rem 1rem 1.25rem; }
+      header p { font-size: 0.8rem; letter-spacing: 0; }
+      .tab-btn { padding: 0.8rem 0.9rem; font-size: 0.75rem; letter-spacing: 0.5px; }
+      .tab-content { padding: 0.9rem; }
+      .card { padding: 1.1rem; }
+
+      .overview-hero { padding: 1rem; gap: 1rem; }
+      .hero-imgs { flex-direction: column; align-items: center; }
+      .hero-imgs img { max-height: 160px; max-width: 140px; }
+      .hero-info h2 { font-size: 1.3rem; }
+      .stats { gap: 0.5rem; }
+      .stat { padding: 0.5rem 0.75rem; min-width: 60px; }
+      .stat-val { font-size: 1.1rem; }
+
+      .part-grid { grid-template-columns: 1fr; }
+      .part-img { height: 160px; }
+
+      .knob-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+      .knob-card { padding: 1rem 0.75rem; }
+
+      .price-row { padding: 0.6rem 1rem; font-size: 0.82rem; }
+      .vendor-head { padding: 0.9rem 1rem; }
+      .grand { padding: 1.75rem 1rem; }
+      .grand .g-amt { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Custom J+MM Bass Build</h1>
+  <p>Warmoth Body &amp; Neck &nbsp;·&nbsp; Aguilar OBP-2 Active Preamp &nbsp;·&nbsp; Seymour Duncan Pickups</p>
+</header>
+
+<nav class="tab-nav">
+  <!-- Desktop tabs -->
+  <div class="tab-nav-inner">
+    <button class="tab-btn active"  onclick="show('overview',this)">Overview</button>
+    <button class="tab-btn"         onclick="show('body',this)">Body</button>
+    <button class="tab-btn"         onclick="show('neck',this)">Neck</button>
+    <button class="tab-btn"         onclick="show('electronics',this)">Electronics</button>
+    <button class="tab-btn"         onclick="show('hardware',this)">Hardware</button>
+    <button class="tab-btn"         onclick="show('pricing',this)">Pricing</button>
+  </div>
+  <!-- Mobile hamburger menu -->
+  <div class="mobile-nav">
+    <div class="mob-nav-bar">
+      <span class="mob-nav-label" id="mob-label">Overview</span>
+      <button class="mob-hamburger" id="mob-toggle" onclick="toggleMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mob-dropdown" id="mob-dropdown">
+      <button class="mob-tab-btn active" onclick="showMob('overview','Overview')">Overview</button>
+      <button class="mob-tab-btn"        onclick="showMob('body','Body')">Body</button>
+      <button class="mob-tab-btn"        onclick="showMob('neck','Neck')">Neck</button>
+      <button class="mob-tab-btn"        onclick="showMob('electronics','Electronics')">Electronics</button>
+      <button class="mob-tab-btn"        onclick="showMob('hardware','Hardware')">Hardware</button>
+      <button class="mob-tab-btn"        onclick="showMob('pricing','Pricing')">Pricing</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════ OVERVIEW ════════════ -->
+<div id="overview" class="tab-content active">
+
+  <div class="overview-hero">
+    <div class="hero-imgs">
+      <img src="images/j-bass-body.png" alt="Body">
+      <img src="images/j-bass-neck.png" alt="Neck">
+    </div>
+    <div class="hero-info">
+      <h2>Custom J+MM Bass</h2>
+      <p>A fully custom 4-string bass built on a chambered roasted swamp ash Warmoth body, combining a Jazz Bass neck pickup with a Music Man bridge humbucker. All pickups are hum-canceling, the Aguilar OBP-2 preamp runs at 18V for maximum headroom, and every piece of hardware is black.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-val">J+MM</div><div class="stat-lbl">Config</div></div>
+        <div class="stat"><div class="stat-val">18V</div><div class="stat-lbl">Power</div></div>
+        <div class="stat"><div class="stat-val">21</div><div class="stat-lbl">Frets</div></div>
+        <div class="stat"><div class="stat-val">0 dB</div><div class="stat-lbl">Hum</div></div>
+        <div class="stat"><div class="stat-val">SS</div><div class="stat-lbl">Frets</div></div>
+        <div class="stat"><div class="stat-val">$2,002</div><div class="stat-lbl">Total</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Build Highlights</div>
+    <ul class="note-list">
+      <li>Chambered roasted swamp ash body — lightweight with warmth and natural resonance</li>
+      <li>Roasted flame maple neck + Indian rosewood fretboard — fast Slim Taper profile, tonally warm</li>
+      <li>Graphite stiffening rods — maximum neck stability across temperature and humidity changes</li>
+      <li>Stainless steel SS6105 frets — ultra-durable, smooth under the fingers, virtually wear-proof</li>
+      <li>Seymour Duncan STK-J1n stacked coil (J neck) — hum-canceling, sounds like a true single coil</li>
+      <li>Seymour Duncan SMB-4A Alnico V (MM bridge) — classic Music Man punch, inherently hum-canceling</li>
+      <li>Aguilar OBP-2 preamp — active/passive switching, independent pickup blend, 18V headroom</li>
+      <li>Leo Quan Badass III string-through bridge — maximum sustain and precise intonation</li>
+      <li>Copper shielded control cavity — eliminates RFI alongside hum-canceling pickups</li>
+      <li>All hardware in black — bridge, tuners, jackplate, strap locks, knobs, screws, nut</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Control Layout</div>
+    <div class="knob-grid">
+      <div class="knob-card">
+        <div class="knob"></div>
+        <div class="knob-name">Volume</div>
+        <div class="knob-fn">Master volume<br><em style="color:#666;">Push-pull: Active / Passive</em></div>
+      </div>
+      <div class="knob-card">
+        <div class="knob"></div>
+        <div class="knob-name">Blend</div>
+        <div class="knob-fn">Pickup blend<br>J neck ↔ MM bridge</div>
+      </div>
+      <div class="knob-card">
+        <div class="knob"></div>
+        <div class="knob-name">Treble</div>
+        <div class="knob-fn">Treble boost / cut<br>Active EQ</div>
+      </div>
+      <div class="knob-card">
+        <div class="knob"></div>
+        <div class="knob-name">Bass</div>
+        <div class="knob-fn">Bass boost / cut<br>Active EQ</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ BODY ════════════ -->
+<div id="body" class="tab-content">
+  <div class="card">
+    <div class="spec-pane">
+      <img src="images/j-bass-body.png" alt="J Bass Body">
+      <div>
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h3>J Bass® Replacement Body</h3>
+        <div class="price-tag">$642.00</div>
+        <table class="spec-table">
+          <tr><td>Construction</td><td>Chambered</td></tr>
+          <tr><td>Core Wood</td><td>Roasted Swamp Ash</td></tr>
+          <tr><td>Lam Top Wood</td><td>Roasted Swamp Ash</td></tr>
+          <tr><td>Handedness</td><td>Right-Handed</td></tr>
+          <tr><td>Control Cavity</td><td>Rear Rout</td></tr>
+          <tr><td>Neck Pickup Rout</td><td>J Bass® Neck 4-String (3-5/8")</td></tr>
+          <tr><td>Bridge Pickup Rout</td><td>Music Man</td></tr>
+          <tr><td>Controls</td><td>Volume 1, Volume 2, Tone 1, Input</td></tr>
+          <tr><td>Jack Rout</td><td>7/8" (22mm) Side Jack Hole</td></tr>
+          <tr><td>Bridge Rout</td><td>Bad Ass III / Hipshot FM2 — String-Thru</td></tr>
+          <tr><td>Neck Pocket</td><td>4-Bolt</td></tr>
+          <tr><td>Body Contours</td><td>Forearm Contour, Tummy Cut</td></tr>
+          <tr><td>Battery Box</td><td>Double Battery Box (18V)</td></tr>
+          <tr><td>Finish</td><td>Clear Satin</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ NECK ════════════ -->
+<div id="neck" class="tab-content">
+  <div class="card">
+    <div class="spec-pane">
+      <img src="images/j-bass-neck.png" alt="J Bass Neck" style="max-width:180px;">
+      <div>
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h3>J Bass® Replacement Neck</h3>
+        <div class="price-tag">$677.00</div>
+        <table class="spec-table">
+          <tr><td>Shaft Wood</td><td>Roasted Flame Maple</td></tr>
+          <tr><td>Fretboard Wood</td><td>Indian Rosewood (Dark)</td></tr>
+          <tr><td>Stiffening Rods</td><td>Graphite Rods</td></tr>
+          <tr><td>Nut Width</td><td>1-1/2" (38mm) J Bass®</td></tr>
+          <tr><td>Handedness</td><td>Right Handed Reverse (reverse headstock)</td></tr>
+          <tr><td>Neck Profile</td><td>Slim Taper</td></tr>
+          <tr><td>Number of Frets</td><td>21</td></tr>
+          <tr><td>Binding</td><td>None</td></tr>
+          <tr><td>Fret Size &amp; Material</td><td>SS6105 — Narrow &amp; Tall (Stainless)</td></tr>
+          <tr><td>Tuner Hole Size</td><td>Schaller BM 11/16" (17.5mm)</td></tr>
+          <tr><td>Inlay Shape</td><td>Premium Dots</td></tr>
+          <tr><td>Inlay Material</td><td>Mother of Pearl</td></tr>
+          <tr><td>Side Dots</td><td>White</td></tr>
+          <tr><td>String Nut</td><td>GraphTech Black TUSQ XL</td></tr>
+          <tr><td>Mounting Holes</td><td>Standard 4 Bolt</td></tr>
+          <tr><td>Finish</td><td>Clear Satin Nitro</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ ELECTRONICS ════════════ -->
+<div id="electronics" class="tab-content">
+  <div class="part-grid">
+
+    <div class="part-card">
+      <img class="part-img" src="images/classic_stack_jazz_bass-neck-stk-j1n-b.jpg" alt="STK-J1n">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Seymour Duncan Classic Stack STK-J1n</h4>
+        <p>J Bass neck position pickup. Stacked humbucking design — full single-coil tone with zero 60-cycle hum in any mode. Drop-in fit for standard J bass route.</p>
+        <div class="part-price">$115.00</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/music_man-alnico_v-smb-4a-b.webp" alt="SMB-4A">
+      <div class="part-body">
+        <span class="tag tag-fbt">Fat Bass Tone</span>
+        <h4>Seymour Duncan SMB-4A Alnico V</h4>
+        <p>Music Man bridge humbucker. Alnico V magnets deliver tight, punchy low end with clear highs. Inherently hum-canceling. Ships with mounting screws and springs.</p>
+        <div class="part-price">$125.00 <small>&nbsp;→ $112.50 after 10% off</small></div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/vpp-bl-t-b-aguilar-obp2-bass-preamp-fatbasstone-prewired-solderless-wm_1200x.webp" alt="OBP-2">
+      <div class="part-body">
+        <span class="tag tag-fbt">Fat Bass Tone</span>
+        <h4>Aguilar OBP-2 Preamp (VPP-BL-T-B)</h4>
+        <p>2-band active preamp. Volume with active/passive push-pull, blend, treble, bass. Solderless wiring. Kit includes pots, stereo jack, and 2 battery clips for 18V.</p>
+        <div class="part-price">$209.00 <small>&nbsp;→ $188.10 after 10% off</small></div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/Copper-EP-0499-000-900x_600x.webp" alt="Copper Shielding">
+      <div class="part-body">
+        <span class="tag tag-fbt">Fat Bass Tone</span>
+        <h4>Copper Shielding</h4>
+        <p>Adhesive copper foil for control cavity shielding. Eliminates RFI and radiated noise. Pairs with hum-canceling pickups for a completely silent instrument.</p>
+        <div class="part-price">$11.00 <small>&nbsp;→ $9.90 after 10% off</small></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card" style="margin-top: 2rem;">
+    <div class="card-title">Active / Passive System</div>
+    <ul class="note-list">
+      <li>Pull the volume knob up to switch to passive — bass works normally even with dead batteries</li>
+      <li>Stereo TRS jack (included with OBP-2) breaks the circuit when unplugged — automatic battery-off</li>
+      <li>Double battery box enables 18V operation: more headroom, reduced preamp compression, greater dynamics</li>
+      <li>OBP-2 has independent J and MM pickup inputs — the blend knob controls the mix, not the preamp</li>
+      <li>All copper shielding connects to ground, forming a Faraday cage around the control cavity</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ════════════ HARDWARE ════════════ -->
+<div id="hardware" class="tab-content">
+  <div class="part-grid">
+
+    <div class="part-card">
+      <img class="part-img" src="images/leo-quan-badass-III-4-string-bass-bridge-black-1024x-wm_600x.webp" alt="Badass III">
+      <div class="part-body">
+        <span class="tag tag-fbt">Fat Bass Tone</span>
+        <h4>Leo Quan Badass III Bridge</h4>
+        <p>4-string string-through bridge. Precision-machined brass saddles for maximum sustain and intonation. Fits the body's Badass III / Hipshot FM2 rout exactly.</p>
+        <div class="part-price">$85.00 <small>&nbsp;→ $76.50 after 10% off</small></div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/tuners.png" alt="Schaller BM Tuners">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Schaller BM Tuners (Set of 4)</h4>
+        <p>Matches the neck's 11/16" (17.5mm) tuner holes exactly. Reversible by design — fully compatible with the reverse headstock. Silky smooth, rock-solid tuning stability.</p>
+        <div class="part-price">$110.00</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/jackplate.jpg" alt="Electrosocket Jackplate">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Electrosocket Jackplate</h4>
+        <p>Fits the body's 7/8" (22mm) side jack hole. Accepts the stereo TRS jack included with the OBP-2. Recessed barrel design — no jack cup, cleaner look.</p>
+        <div class="part-price">$7.50</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/schaller-s-locks.jpg" alt="Schaller S-Locks">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Schaller S-Locks Strap Locks</h4>
+        <p>Industry-standard strap locks. Secure quick-release mechanism — strap stays on, comes off instantly on purpose. Includes mounting hardware.</p>
+        <div class="part-price">$28.00</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/black-knobs.jpg" alt="Black Knobs">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Black Knobs (×4)</h4>
+        <p>For Volume, Blend, Treble, and Bass. Fits 1/4" split or 6mm solid shaft. All OBP-2 pots are standard — all four knobs are identical.</p>
+        <div class="part-price">$18.00</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/Vintage Round String Retainer for Bass - Black.webp" alt="String Retainer">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Vintage Round String Retainer</h4>
+        <p>Maintains the correct string break angle at the nut on the reverse headstock — essential for consistent string tension on the upper strings.</p>
+        <div class="part-price">$2.55</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/Neck Screws.jpg" alt="Neck Screws">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Neck Plate + Screws (4-bolt)</h4>
+        <p>Standard 4-bolt neck plate and matching screw set. Secures the neck firmly in the pocket. Black finish matches all other hardware.</p>
+        <div class="part-price">$6.75 + $4.50</div>
+      </div>
+    </div>
+
+    <div class="part-card">
+      <img class="part-img" src="images/pickup-screws.jpg" alt="Pickup Screws">
+      <div class="part-body">
+        <span class="tag tag-warmoth">Warmoth</span>
+        <h4>Bass Pickup Mounting Screws</h4>
+        <p>Black height-adjustment screws. Confirmed fit for the J neck pickup. Verify against the SMB-4A MM pickup mounting tabs before installing — different pickup style.</p>
+        <div class="part-price">$4.20</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════ PRICING ════════════ -->
+<div id="pricing" class="tab-content">
+
+  <div class="vendor-grid">
+
+    <div class="vendor-card">
+      <div class="vendor-head vendor-head-w">
+        <img src="images/warmoth-logo.svg" alt="Warmoth">
+      </div>
+      <div class="price-row"><span class="pn">J Bass® Body</span><span class="pp">$642.00</span></div>
+      <div class="price-row"><span class="pn">J Bass® Neck</span><span class="pp">$677.00</span></div>
+      <div class="price-row"><span class="pn">Schaller BM Tuners (×4)</span><span class="pp">$110.00</span></div>
+      <div class="price-row"><span class="pn">Seymour Duncan STK-J1n</span><span class="pp">$115.00</span></div>
+      <div class="price-row"><span class="pn">Black Knobs (×4)</span><span class="pp">$18.00</span></div>
+      <div class="price-row"><span class="pn">Electrosocket Jackplate</span><span class="pp">$7.50</span></div>
+      <div class="price-row"><span class="pn">Vintage String Retainer</span><span class="pp">$2.55</span></div>
+      <div class="price-row"><span class="pn">Schaller S-Locks</span><span class="pp">$28.00</span></div>
+      <div class="price-row"><span class="pn">Neck Plate (4-bolt)</span><span class="pp">$6.75</span></div>
+      <div class="price-row"><span class="pn">Neck Screws</span><span class="pp">$4.50</span></div>
+      <div class="price-row"><span class="pn">Pickup Mounting Screws</span><span class="pp">$4.20</span></div>
+      <div class="price-row"><span class="pn">Output Jack (TRS)</span><span class="pp"><span class="tag tag-included">Included w/ OBP-2</span></span></div>
+      <div class="price-row tot"><span class="pn">Warmoth Total</span><span class="pp">$1,615.50</span></div>
+    </div>
+
+    <div class="vendor-card">
+      <div class="vendor-head vendor-head-f">
+        <img src="images/fat-bass-tone-logo-white-text.webp" alt="Fat Bass Tone" style="height:34px;">
+      </div>
+      <div class="price-row"><span class="pn">Leo Quan Badass III Bridge</span><span class="pp">$85.00</span></div>
+      <div class="price-row"><span class="pn">Aguilar OBP-2 Preamp</span><span class="pp">$209.00</span></div>
+      <div class="price-row"><span class="pn">Seymour Duncan SMB-4A</span><span class="pp">$125.00</span></div>
+      <div class="price-row"><span class="pn">Copper Shielding</span><span class="pp">$11.00</span></div>
+      <div class="price-row" style="border-top:1px solid var(--border);"><span class="pn">Subtotal</span><span class="pp">$430.00</span></div>
+      <div class="price-row disc"><span class="pn">10% Discount Code</span><span class="pp">−$43.00</span></div>
+      <div class="price-row disc"><span class="pn">No Sales Tax</span><span class="pp">$0.00</span></div>
+      <div class="price-row tot"><span class="pn">Fat Bass Tone Total</span><span class="pp">$387.00</span></div>
+    </div>
+
+  </div>
+
+  <div class="grand">
+    <div class="g-lbl">Total Build Cost</div>
+    <div class="g-amt">$2,002.50</div>
+    <div class="g-sub">Warmoth $1,615.50 &nbsp;·&nbsp; Fat Bass Tone $387.00</div>
+  </div>
+
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleMenu() {
+    const toggle = document.getElementById('mob-toggle');
+    const dropdown = document.getElementById('mob-dropdown');
+    toggle.classList.toggle('open');
+    dropdown.classList.toggle('open');
+  }
+
+  function showMob(id, label) {
+    // Switch content
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // Update mobile button states
+    document.querySelectorAll('.mob-tab-btn').forEach(el => el.classList.remove('active'));
+    event.target.classList.add('active');
+    // Update label and close menu
+    document.getElementById('mob-label').textContent = label;
+    document.getElementById('mob-toggle').classList.remove('open');
+    document.getElementById('mob-dropdown').classList.remove('open');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
